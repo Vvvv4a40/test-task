@@ -1,0 +1,11 @@
+build*/
+*.user
+*.autosave
+*.exe
+*.dll
+*.obj
+*.pdb
+*.ilk
+*.exp
+*.lib
+tz.pdf

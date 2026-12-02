@@ -1,0 +1,76 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "test: parser smoke",
+            "type": "shell",
+            "command": "powershell",
+            "args": [
+                "-NoProfile",
+                "-ExecutionPolicy",
+                "Bypass",
+                "-Command",
+                "New-Item -ItemType Directory -Force build-test | Out-Null; g++ -std=c++17 -Wall -Wextra -pedantic -Isrc tests/parser_smoke.cpp src/touchstone_parser.cpp -o build-test/parser_smoke.exe"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "problemMatcher": "$gcc",
+            "group": "test"
+        },
+        {
+            "label": "build: Qt app configure",
+            "type": "shell",
+            "command": "cmake",
+            "args": [
+                "-S",
+                ".",
+                "-B",
+                "build",
+                "-DCMAKE_PREFIX_PATH=${input:qtPrefixPath}"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "problemMatcher": "$gcc"
+        },
+        {
+            "label": "build: Qt app",
+            "type": "shell",
+            "command": "cmake",
+            "args": [
+                "--build",
+                "build",
+                "--config",
+                "Release"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "problemMatcher": "$gcc",
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            "dependsOn": "build: Qt app configure"
+        },
+        {
+            "label": "run: parser smoke",
+            "type": "shell",
+            "command": ".\\build-test\\parser_smoke.exe",
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "dependsOn": "test: parser smoke",
+            "problemMatcher": []
+        }
+    ],
+    "inputs": [
+        {
+            "id": "qtPrefixPath",
+            "type": "promptString",
+            "description": "Qt kit path, for example C:\\Qt\\6.6.3\\mingw_64 or C:\\Qt\\6.6.3\\msvc2019_64",
+            "default": "C:\\Qt\\6.6.3\\mingw_64"
+        }
+    ]
+}
